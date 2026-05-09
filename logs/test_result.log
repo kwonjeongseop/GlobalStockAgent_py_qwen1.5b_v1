@@ -79,3 +79,18 @@
 2026-05-09 23:12:08,594 [INFO] 리포트 생성 성공.
 2026-05-09 23:12:08,598 [INFO] 분석 리포트 수신 성공.
 2026-05-09 23:12:08,600 [INFO] === 디버깅 테스트 종료 ===
+2026-05-09 23:37:49,253 [INFO] === 디버깅 테스트 시작 ===
+2026-05-09 23:37:49,254 [INFO] 데이터 수집 시도: 005930.KS
+2026-05-09 23:37:51,287 [INFO] 수집 데이터: {'KOREA': [{'name': 'SamsungElec', 'price': 268500.0, 'change': -1.1049724, 'opinion': 'strong_buy'}]}
+2026-05-09 23:37:51,333 [INFO] ====== WebDriver manager ======
+2026-05-09 23:37:53,851 [INFO] Get LATEST chromedriver version for google-chrome
+2026-05-09 23:37:54,832 [INFO] Get LATEST chromedriver version for google-chrome
+2026-05-09 23:37:55,538 [INFO] Driver [C:\Users\kwonhj\.wdm\drivers\chromedriver\win64\147.0.7727.117\chromedriver-win32/chromedriver.exe] found in cache
+2026-05-09 23:38:07,735 [INFO] 스크린샷 저장 완료: screenshots\005930.KS_20260509.png
+2026-05-09 23:38:07,735 [INFO] Ollama 분석 요청 송신 (대기 시작)...
+2026-05-09 23:38:07,736 [INFO] Ollama 분석 시작. 모델: qwen2.5-coder:1.5b
+2026-05-09 23:38:07,736 [INFO] Ollama API 요청 송신 중 (타임아웃 180초)...
+2026-05-09 23:39:31,111 [INFO] Ollama 응답 수신. 상태 코드: 200
+2026-05-09 23:39:31,115 [INFO] 리포트 생성 성공.
+2026-05-09 23:39:31,128 [INFO] 분석 리포트 수신 성공.
+2026-05-09 23:39:31,130 [INFO] === 디버깅 테스트 종료 ===
