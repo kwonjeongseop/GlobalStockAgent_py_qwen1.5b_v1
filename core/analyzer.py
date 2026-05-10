@@ -1,3 +1,4 @@
+# core/analyzer.py
 # Ollama 기반의 전문 투자 전략가 페르소나를 정교화하여 일관성 있는 금융 분석 리포트를 생성합니다.
 import requests
 import logging
@@ -43,7 +44,8 @@ class StockAnalyzer:
         - 인사말이나 부연 설명 없이 즉시 # 제목으로 시작하십시오.
         """
 
-    def analyze(self, data_json):
+    # [외과적 수정] main_task.py와의 호환성을 위해 함수명을 generate_report로 변경합니다.
+    def generate_report(self, data_json):
         """데이터를 분석하여 리포트를 생성하고 과정을 상세히 로그로 기록합니다."""
         self.logger.info(f"Ollama 분석 시작. 모델: {OLLAMA_MODEL}")
         
