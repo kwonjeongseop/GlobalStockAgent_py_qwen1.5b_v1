@@ -9,6 +9,19 @@ class StockAnalyzer:
     def __init__(self):
         self.logger = logging.getLogger(__name__)
 
+    def analyze(self, data):
+        """
+        [핵심 수정] test_agent.py 및 기타 모듈에서 호출하는 통합 분석 메서드입니다.
+        입력된 데이터(dict 또는 json string)를 처리하여 리포트를 생성합니다.
+        """
+        if isinstance(data, dict):
+            data_json = json.dumps(data, ensure_ascii=False, indent=2)
+        else:
+            data_json = data
+            
+        self.logger.info(f"Ollama 분석 시작. 모델: {OLLAMA_MODEL}")
+        return self.generate_report(data_json)
+
     def _build_prompt(self, data_json):
         """1.5b 모델의 특성을 고려하여 논리적 일관성과 데이터 준수력을 극대화한 프롬프트를 생성합니다."""
         return f"""
@@ -44,27 +57,27 @@ class StockAnalyzer:
         - 인사말이나 부연 설명 없이 즉시 # 제목으로 시작하십시오.
         """
 
-    # [외과적 수정] main_task.py와의 호환성을 위해 함수명을 generate_report로 변경합니다.
     def generate_report(self, data_json):
-        """데이터를 분석하여 리포트를 생성하고 과정을 상세히 로그로 기록합니다."""
-        self.logger.info(f"Ollama 분석 시작. 모델: {OLLAMA_MODEL}")
-        
+        """Ollama API를 통해 최종 리포트를 생성하고 예외 처리를 수행합니다."""
         prompt = self._build_prompt(data_json)
+        
         payload = {
             "model": OLLAMA_MODEL,
             "prompt": prompt,
             "stream": False,
             "options": {
-                "temperature": 0.2,  # 일관된 결과를 위해 창의성을 낮춤
-                "num_predict": 1000, # 리포트 길이를 고려한 제한
-                "num_thread": 4,     # CPU 점유율 최적화
-                "top_p": 0.9         # 추론의 정확도 향상
+                "temperature": 0.2,  # 결과의 일관성을 위해 낮게 설정
+                "num_predict": 1500, # 리포트가 잘리지 않도록 충분히 확보
+                "num_thread": 4,     # 8스레드 CPU 환경 최적화
+                "top_p": 0.9,
+                "repeat_penalty": 1.1
             }
         }
         
         try:
-            self.logger.info("Ollama API 요청 송신 중 (타임아웃 180초)...")
-            response = requests.post(OLLAMA_URL, json=payload, timeout=180)
+            # 권계장님 PC 사양 및 모델 로딩 시간을 고려하여 타임아웃을 300초로 설정
+            self.logger.info(f"Ollama API 요청 송신 중 (타임아웃 300초, 모델: {OLLAMA_MODEL})...")
+            response = requests.post(OLLAMA_URL, json=payload, timeout=300)
             
             self.logger.info(f"Ollama 응답 수신. 상태 코드: {response.status_code}")
             
@@ -83,9 +96,9 @@ class StockAnalyzer:
 
         except requests.exceptions.Timeout:
             self.logger.error("Ollama 응답 타임아웃 발생 (메모리 부족 또는 모델 로딩 지연).")
-            return "❌ 오류. 서버 응답 시간을 초과했습니다."
+            return "❌ 오류. 서버 응답 시간을 초과했습니다 (300초)."
         except requests.exceptions.ConnectionError:
-            self.logger.error("Ollama 서버 연결 실패. 서비스 실행 여부를 확인하십시오.")
+            self.logger.error("Ollama 서버 연결 실패. 서비스(Ollama) 실행 여부를 확인하십시오.")
             return "❌ 오류. Ollama 서버에 연결할 수 없습니다."
         except Exception as e:
             self.logger.error(f"분석 중 예외 발생: {str(e)}", exc_info=True)
